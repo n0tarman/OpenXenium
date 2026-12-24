@@ -1,60 +1,48 @@
+# OpenXenium 4MB project
+
+This is something I was interested in tackling, beacuse why not? I thought it would be cool to have 4MB of flash on an OpenXenium. 
+
+The original CPLD code is all done by Ryzee119 - shoutout to him and his great work in reverse engineerign the original Xenium CPLD code. I took his source files and expanded on it to add in 4MB support and managed to re enable the CS line. 
+
+The original OpenXenium project can be found: https://github.com/Ryzee119/OpenXenium
+
+## CPLD and Flash 
+
+Xilinx XC9572XL-10-VQ64 (unchanged)
+
+Flash:  I used MX29LV320ET from AliExpress.
+   A21 goes from CPLD pin P8 to flash pin 10, which is not connected on 2MB chips, so 2MB boards keep working. 
+
+Supported 4MB flash chips - take note to order Top Boot chips.
+Macronix MX29LV320T / MX29LV320ET
+AMD / Spansion AM29LV320DT, S29AL032D
+Fujitsu MBM29LV320TE
+ST / Numonyx M29W320DT
 
 
+To compile and create a JED file or SVF, you will need to use ISE 14.7 - you can get a free license and use the webpack edition. You will also need a way to flash the updated VHDL, you can a Xilinx JTAG tool or other altertatives, just search "xenium-programmer" in Google.
 
-# OpenXenium
-![OpenXenium Assembled](https://github.com/Ryzee119/OpenXenium/blob/master/Images/openxenium2.jpg?raw=true)
-## About this Repository
-This is an open source recreation of an Original Xbox LPC memory/IO device. Generally known as a *modchip*.
-The VHDL is 100% compatible with XeniumOS, which is a legal non-Microsoft based bootloader made by TeamXodus for the Original Xbox. This allows loading user BIOS binaries and some basic Xbox tools (EEPROM Backup/modification, Hard drive Rebuilding, Locking, Unlocking, FTP access).  
-  
-The VHDL written by Team Xodus was never released and the CPLD is read protected so it is not trivial to extract the bitstream.
-My own VHDL is probably quite similar to what Team Xodus produced for the Xenium Modchip but I have independently reverse engineered the behavioral design on the CPLD. (There was no bypassing of the protection features of a genuine Xenium.) Therefore I have named this project **OpenXenium**. *An open source recreation of the Xenium CPLD released under GPL which documents the internal workings by means of open source VHDL of the Xenium Modchip*.
+ISE 14.7 does not work properly on the Windows 11 PC. I used a VM.
 
-I do a quick run through of the build process here: https://youtu.be/P6YYViKby74
 
-To manage your OpenXenium device's flash memory, the Xenium-Tools homebrew program has been moved [here](https://github.com/Ryzee119/Xenium-Tools).
+Bit 7 powers up as 0, so A21 is high: the standard 2MB layout is in the upper half of the chip, next to the small boot
+sectors with the settings. Stock firmware sees an ordinary 2MB Xenium. On a 2MB chip flash pin 10 is not connected,
+so nothing changes there.
 
-## Supported Features
-The VHDL implements the following LPC transactions:
-  * Memory Read/Writes (Translated to a parallel flash memory interface)
-  * IO Read/Writes
+Not changed: the LPC state machine, the 0xEE / 0xEF address check, LFRAME (unused), D0 handling.
 
-From an Original Xbox perspective, this covers all requirements to make a custom LPC memory/IO peripheral for the console. Colloquially known as a *modchip* which can load custom BIOS files like Cromwell and its derivatives without modifying the onboard TSOP flash memory or softmodding. This supports IO control for accessories like LCD screens, LED controllers, external switches etc.
 
-When used with XeniumOS the VHDL in this repo supports the following features:
-  * Software controlled BIOS bank switching (any BIOS combinations that fit into 1mbyte of flash memory (4x256k, 1x512+2x256k, 2x512k, 1x1mbyte).
-  * Instant boot to a chosen BIOS using the power button.
-  * Boot the XeniumOS with eject button.
-  * Ability to boot from the onboard BIOS (colloquially known as TSOP booting). This will completely disable OpenXenium and release D0/LFRAME(1.6) to boot the Xbox as if stock.
-  * All the standard features in XeniumOS. (EEPROM tools, Hard drive tools, FTP/SMB Server etc.).
-  * Three general purpose outputs. These are normally bitbanged as a SPI master (MOSI,CLK,CS) with the most common use an LCD, however could support any SPI peripheral in theory.
-  * Two general purpose inputs. On a Xenium, these are I believe intended to be MISO lines to complement the SPI interface but could be used for any 3.3V digital logic.  
-  * Three outputs are connected to an RGB led (Or an external user added RGB led).
-  * Reserved memory on the flash chip for non-volatile storage of an EEPROM backup and XeniumOS settings.
-  * If you bridge the two recovery pins on power up, it will attempt to boot the XeniumOS recovery BIOS if available. This functions the same as a genuine Xenium modchip.
-  * I also simulate the LFRAME abort mechanism (*Ref Intel LPC Interface Spec Rev 1.1 Section 4.2.1.13*) so that this will work on a v1.6 Original Xbox. This aborts the LPC transaction to prevent the Xyclops responding to the MCPX LPC Memory Read requests during boot (and conflicting with an external LPC memory peripheral). This is generally accepted to be better than shorting LFRAME the ground constantly which some traditional *Modchips* do.
+## Xenium-Tools fork
 
-## XeniumOS BIOS
-**The recommended way to get a copy of XeniumOS is to take a backup of your own Xenium modchip using [Xenium-Tools](https://github.com/Ryzee119/Xenium-Tools/releases).** It is also possible to parse the v2.3.1 XeniumOS update files released by Team Xodus to extract the neccessary data; however this will not contain the factory programmed recovery sector, but otherwise works in the same way.
+- Detects and flashes 2MB and 4MB. A 4MB chip on an older CPLD is used as 2MB. 
+- Functions the same
 
-This has been tested with XeniumOS 2.3.1 (Last release) and XeniumOS 2.3.1(Gold variant). The only way to obtain Gold OS is to dump the flash contents of your XeniumGold as the binary files were never distributed individually.
 
-## Installation and Initial Setup
-See [Installation.MD](https://github.com/Ryzee119/OpenXenium/blob/master/INSTALLATION.md)
-## Licensing
-OpenXenium is free and open source. Please respect the licenses available in their respective folders.
-  *  Hardware is shared under the [CERN OHL version 1.2.](https://ohwr.org/cernohl).
-  *  Firmware is shared under [GPLv3](https://www.gnu.org/licenses/quick-guide-gplv3.en.html).
-  *  xenium-tools was made with [NXDK](https://github.com/XboxDev/nxdk) and is shared under [GPLv2](https://www.gnu.org/licenses/old-licenses/gpl-2.0.en.html).
-## References that helped me in this project
-  * [Intel LPC Spec](https://www.intel.com/content/dam/www/program/design/us/en/documents/low-pin-count-interface-specification.pdf)
-  *  [NXDK](https://github.com/XboxDev/nxdk)  
-  * [AladdinLCD  Github Repo (CPLD LCD Driver)](https://github.com/Ryzee119/AladdinLCD)
-  * [LPC Analyser Plugin](https://github.com/Ryzee119/LPCAnalyzer)  
-  * [Deconstructing the Xbox Boot ROM](https://mborgerson.com/deconstructing-the-xbox-boot-rom/)
+## PrometheOS-Tools
+- Support is added under this repo 
+- Detects OpenXenium 4MB - not manually selectable.
+- Detects and flashes 2MB and 4MB
 
-![Open Xenium Installed](https://github.com/Ryzee119/OpenXenium/blob/master/Images/20191018_212705.jpg?raw=true)
+Either tool can be used to flash this branch of PrometheOS 1.6.0 for OpenXenium 4MB. 
 
-If you like my work please consider a small donation<br>
-[![paypal](https://img.shields.io/badge/Donate-PayPal-green.svg)](https://www.paypal.com/cgi-bin/webscr?cmd=_donations&business=49HV7N8QH9KQ8&currency_code=AUD&source=url)<br>
-By Ryzee119
+
