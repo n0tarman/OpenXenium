@@ -44,6 +44,4 @@ Not changed: the LPC state machine, the 0xEE / 0xEF address check, LFRAME (unuse
 - Detects OpenXenium 4MB - not manually selectable.
 - Detects and flashes 2MB and 4MB
 
-This CPLD update also provides support for XeniumOS 3.0.0 with 4MB support. 8MB Soon?
-
-This CPLD also gives support for XeniumOS 3.0.0 with 4MB support.
+This CPLD update also provides support for XeniumOS 3.0.0 with 4MB support. 8MB Soon? 
