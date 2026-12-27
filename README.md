@@ -43,6 +43,5 @@ Not changed: the LPC state machine, the 0xEE / 0xEF address check, LFRAME (unuse
 - Detects OpenXenium 4MB - not manually selectable.
 - Detects and flashes 2MB and 4MB
 
-Either tool can be used to flash this branch of PrometheOS 1.6.0 for OpenXenium 4MB. 
 
 
