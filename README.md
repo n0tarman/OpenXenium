@@ -42,6 +42,3 @@ Not changed: the LPC state machine, the 0xEE / 0xEF address check, LFRAME (unuse
 - Support is added under this repo 
 - Detects OpenXenium 4MB - not manually selectable.
 - Detects and flashes 2MB and 4MB
-
-
-
