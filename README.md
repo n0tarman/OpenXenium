@@ -1,4 +1,5 @@
 # OpenXenium 4MB project
+AI disclosure: AI was used for research and some work. Testing was done by a human.
 
 This is something I was interested in tackling, beacuse why not? I thought it would be cool to have 4MB of flash on an OpenXenium. 
 
@@ -38,10 +39,11 @@ Not changed: the LPC state machine, the 0xEE / 0xEF address check, LFRAME (unuse
 - Functions the same
 
 
-## PrometheOS-Tools
+## PrometheOS-Tools fork
 - Support is added under this repo 
 - Detects OpenXenium 4MB - not manually selectable.
 - Detects and flashes 2MB and 4MB
 
 This CPLD update also provides support for XeniumOS 3.0.0 with 4MB support. 8MB Soon?
 
+This CPLD also gives support for XeniumOS 3.0.0 with 4MB support.
